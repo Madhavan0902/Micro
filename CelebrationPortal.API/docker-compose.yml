@@ -1,0 +1,43 @@
+version: "3.9"
+ 
+services:
+  db:
+    image: mysql:8.0
+    container_name: happydeskz-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: happydeskzdb
+      MYSQL_USER: root
+      MYSQL_PASSWORD: root
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+ 
+  webapi:
+    build:
+      context: "D:/Micro Project/Back-end/CelebrationPortal.API"
+      dockerfile: Dockerfile
+    container_name: meetingroom-webapi
+    depends_on:
+      - db
+    environment:
+      - ConnectionStrings__DefaultConnection=server=db;port=3306;database=happydeskzdb;user=root;password=root
+      - ASPNETCORE_ENVIRONMENT=Development
+    ports:
+      - "5001:8080"
+ 
+  frontend:
+    build:
+      context: "D:/Micro Project/Front-end/celebration-portal-frontend"
+      dockerfile: Dockerfile
+    container_name: happydeskz-frontend
+    depends_on:
+      - webapi
+    ports:
+      - "3000:80"
+ 
+volumes:
+  mysql-data:
+ 
